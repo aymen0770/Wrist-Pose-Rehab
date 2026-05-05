@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}باقات الإشتراك | Wrist Pose Estimation{% endblock %}
+
+{% block content %}
+<style>
+    /* Styling for pricing layout and cards */
+    .pricing-header {
+        text-align: center;
+        margin-top: 4rem;
+        margin-bottom: 5rem;
+        animation: fadeUp 0.8s ease-out forwards;
+    }
+
+    .pricing-header h1 {
+        font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+        color: #fff;
+        margin-bottom: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .pricing-header h1 span {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .pricing-header p {
+        color: #94a3b8;
+        font-size: 1.15rem;
+        max-width: 650px;
+        margin: 0 auto;
+        line-height: 1.8;
+    }
+
+    .pricing-cards {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        max-width: 1000px;
+        margin: 0 auto 5rem;
+    }
+
+    .pricing-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 28px;
+        padding: 3.5rem 2.5rem;
+        width: 100%;
+        max-width: 420px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.8s ease-out forwards;
+        opacity: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pricing-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .pricing-card.premium {
+        background: rgba(30, 41, 59, 0.85);
+        border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .pricing-card.premium::before {
+        content: "الباقة الأفضل";
+        position: absolute;
+        top: 25px;
+        right: -35px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #fff;
+        padding: 8px 45px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        transform: rotate(45deg);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-title {
+        font-size: 1.6rem;
+        color: #f8fafc;
+        margin-bottom: 1rem;
+        font-weight: 800;
+    }
+
+    .premium .card-title {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .card-price {
+        font-size: 3.5rem;
+        color: #fff;
+        font-weight: 900;
+        margin-bottom: 2.5rem;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .card-price span {
+        font-size: 1.1rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .card-features {
+        list-style: none;
+        margin-bottom: 3rem;
+        flex-grow: 1;
+    }
+
+    .card-features li {
+        color: #cbd5e1;
+        margin-bottom: 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 1.1rem;
+    }
+
+    .card-features li svg {
+        color: #10b981;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+    }
+
+    .card-features li.disabled {
+        color: #475569;
+        text-decoration: line-through;
+    }
+
+    .card-features li.disabled svg {
+        color: #475569;
+    }
+
+    .pricing-action {
+        width: 100%;
+        padding: 1.2rem;
+        border-radius: 50px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-free {
+        background: transparent;
+        color: #f8fafc;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-free:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-premium {
+        background: linear-gradient(135deg, #25d366, #128c7e);
+        /* WhatsApp Colors */
+        color: #fff;
+        border: none;
+        box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-premium:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(37, 211, 102, 0.4);
+        background: linear-gradient(135deg, #1fa851, #0d695e);
+    }
+
+    .wa-number {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.95rem;
+        margin-top: 15px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 8px;
+        border-radius: 8px;
+    }
+
+    .wa-number span {
+        color: #f8fafc;
+        letter-spacing: 1px;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .pricing-cards {
+            gap: 2rem;
+        }
+
+        .pricing-card {
+            padding: 2.5rem 1.5rem;
+        }
+
+        .card-price {
+            font-size: 2.8rem;
+        }
+
+        .pricing-header h1 {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="pricing-header">
+        <h1>خطط وأسعار <span>المنصة</span></h1>
+        <p>استثمر في صحتك وحسّن أداء تمارينك مع خطط صُممت لتناسب احتياجاتك، من التجربة المجانية حتى الاحتراف المتقدم.
+        </p>
+    </div>
+
+    <div class="pricing-cards">
+        <!-- Free Plan -->
+        <div class="pricing-card">
+            <h3 class="card-title">الباقة الأساسية</h3>
+            <div class="card-price">
+                مجاني <span>دائماً</span>
+            </div>
+            <ul class="card-features">
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    تـــحديد حالة الوضعية
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    تحليل لزاوية المعصم الأساسية
+                </li>
+                <li class="disabled">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                    الوصول لجميــع الخصائص
+                </li>
+                <li class="disabled">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                    تتبع دقيق ومتقدم بجميع الحركات
+                </li>
+            </ul>
+            <a href="{% url 'register' %}" class="pricing-action btn-free">ابدأ تجربتك المجانية</a>
+        </div>
+
+        <!-- Premium Plan -->
+        <div class="pricing-card premium">
+            <h3 class="card-title">الباقة الاحترافية</h3>
+            <div class="card-price">
+                1500<span>د.ج / شهرياً</span>
+            </div>
+            <ul class="card-features">
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    الوصول لجميــع الخصائص
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    تحليل دقيق ومتقدم لزاوية المعصم
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    الحصول على جميع التحديثات
+                </li>
+                <li>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    دعم مخصص ومستمر
+                </li>
+            </ul>
+            <a href="https://wa.me/213782816685" target="_blank" class="pricing-action btn-premium">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M11.996 0A12 12 0 000 12c0 2.222.602 4.304 1.637 6.068L.28 23.364l5.485-1.4284A11.964 11.964 0 0011.996 24c6.627 0 12-5.373 12-12s-5.373-12-12-12zm6.657 17.185c-.297.838-1.468 1.571-2.228 1.688-.707.11-1.636.195-4.664-1.066-3.64-1.516-6-5.263-6.182-5.508-.182-.245-1.472-1.956-1.472-3.73 0-1.774.922-2.65 1.258-3.01.336-.36.727-.45 1.054-.45.326 0 .653.003.945.016.304.013.714-.117 1.116.852.41 1 1.002 2.454 1.1 2.65.096.196.166.425.044.666-.122.245-.183.397-.365.61-.182.213-.377.46-.54.631-.18.196-.372.412-.15.79.222.38 1.002 1.65 2.158 2.68 1.493 1.333 2.738 1.745 3.125 1.938.388.192.613.16.84-.098.227-.257.97-1.127 1.233-1.514.262-.387.525-.322.883-.19.358.132 2.261 1.065 2.65 1.26.388.195.646.29.742.45.097.16.097.94-.2 1.778z">
+                    </path>
+                </svg>
+                اشترك عبر واتساب
+            </a>
+            <div class="wa-number">
+                رقم التواصل المخصص: <span dir="ltr">0782 816 685</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

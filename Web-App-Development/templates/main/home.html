@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}منصة تقييم زاوية المعصم | الرئيسية{% endblock %}
+
+{% block content %}
+
+    <style>
+    .hero {
+        text-align: center;
+        max-width: 900px;
+        margin: 5rem auto 4rem;
+        animation: fadeUp 1s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography that scales smoothly without overflowing */
+    .hero h1 {
+        font-size: clamp(2rem, 4.5vw, 4rem);
+        line-height: 1.25;
+        margin-bottom: 1.5rem;
+        color: #f8fafc;
+    }
+
+    .hero h1 span.gradient-text {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .hero p {
+        font-size: clamp(1rem, 1.8vw, 1.15rem);
+        color: #94a3b8;
+        line-height: 1.8;
+        margin-bottom: 2.8rem;
+        max-width: 750px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Gradient Glass Button */
+    .cta-btn {
+        padding: 1.1rem 2.8rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        background: transparent;
+        border: 2px solid transparent;
+        background-image: linear-gradient(var(--bg-dark), var(--bg-dark)), linear-gradient(135deg, var(--primary), var(--secondary));
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .cta-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(139, 92, 246, 0.4);
+        background-image: linear-gradient(135deg, var(--primary), var(--secondary)), linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #fff;
+    }
+
+    .cta-btn svg {
+        transition: transform 0.3s ease;
+    }
+
+    .cta-btn:hover svg {
+        transform: translateX(4px);
+    }
+
+    /* Features Grid */
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        width: 100%;
+    }
+
+    .feature-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 1s ease-out forwards;
+        opacity: 0;
+    }
+
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.3s; }
+    .feature-card:nth-child(3) { animation-delay: 0.5s; }
+
+    .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(800px circle at 50% 0%, rgba(59, 130, 246, 0.1), transparent 40%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(139, 92, 246, 0.4);
+        background: rgba(30, 41, 59, 0.7);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature-card:hover::before {
+        opacity: 1;
+    }
+
+    .icon-wrapper {
+        width: 64px;
+        height: 64px;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.15);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: var(--primary);
+        position: relative;
+        z-index: 1;
+        transition: all 0.4s ease;
+    }
+
+    .feature-card:hover .icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: transparent;
+        box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .feature-card h3 {
+        font-size: 1.35rem;
+        margin-bottom: 1rem;
+        color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+
+    .feature-card p {
+        color: #cbd5e1;
+        line-height: 1.7;
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 992px) {
+        .hero {
+            margin: 4rem auto 3rem;
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+        }
+        .features {
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero {
+            margin: 2rem auto;
+        }
+
+        .cta-btn {
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+            padding: 1.1rem;
+            font-size: 1.05rem;
+        }
+
+        .feature-card {
+            padding: 2.2rem 1.5rem;
+        }
+    }
+    </style>
+
+    <div class="container">
+        <!-- Hero Heading -->
+        <section class="hero">
+            <h1>اكتشف دقة حركتك <br><span class="gradient-text">عبر كاميرا جهازك فقط</span></h1>
+            <p>منصة ذكية متخصصة في تحليل وتقييم زاوية المعصم أثناء التمارين الرياضية أو العلاج الطبيعي. تتبع أدائك بدقة عالية دون الحاجة لأي معدات إضافية، واعط لنفسك الثقة للتمرن بأمان.</p>
+            <a href="{% if request.user.is_anonymous %}/login/{% else %}/wrist-pose-estimation/{% endif %}" class="cta-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+                ابدأ التقييم الآن
+            </a>
+        </section>
+
+        <!-- Features Array -->
+        <section class="features">
+            <div class="feature-card">
+                <div class="icon-wrapper">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </div>
+                <h3>بالكاميرا المدمجة فقط</h3>
+                <p>لا مستشعرات، لا تعقيدات. تعتمد منصتنا على خوارزميات ذكاء اصطناعي متطورة تحلل حركتك من خلال كاميرا الويب الخاصة بك بشكل مباشر.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="icon-wrapper">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                </div>
+                <h3>تحليل زوايا لحظي</h3>
+                <p>تتم معالجة وضعية معصمك ومفاصلك في الوقت الحقيقي وعرض الزوايا الدقيقة فورياً لضمان تأدية التمرين بالشكل الأمثل.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon-wrapper">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3>الوقاية والأمان</h3>
+                <p>توجيه مستمر وتحذيرات فورية عند أخذ وضعية خاطئة قد تضر بمعصمك، مما يقلل بشكل كبير من احتمالية الإصابات.</p>
+            </div>
+        </section>
+    </div>
+{% endblock %}

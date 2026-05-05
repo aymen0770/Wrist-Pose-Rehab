@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+
+{% block title %}إنشاء حساب | Wrist Pose Estimation{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        width: 100%;
+        max-width: 600px;
+        margin: 3rem auto;
+        animation: fadeUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15), transparent 70%);
+        pointer-events: none;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-header h2 {
+        font-size: 2rem;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.6rem;
+        color: #cbd5e1;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        color: #fff;
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .form-control::placeholder {
+        color: #64748b;
+    }
+
+    .input-error {
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+    }
+
+    .error-text {
+        color: #ef4444;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-weight: 600;
+    }
+
+    /* File Upload Styling */
+    .file-drop-area {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 130px;
+        background: rgba(15, 23, 42, 0.4);
+        border: 2px dashed rgba(59, 130, 246, 0.5);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .file-drop-area:hover, .file-drop-area.is-active {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: var(--primary);
+    }
+
+    .file-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 100%;
+        cursor: pointer;
+        opacity: 0;
+        z-index: 2;
+    }
+
+    .file-msg {
+        color: #94a3b8;
+        font-weight: 600;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        z-index: 1;
+    }
+    
+    .file-msg svg {
+        color: var(--primary);
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(139, 92, 246, 0.4);
+        background: linear-gradient(135deg, var(--primary-hover), var(--secondary));
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 1;
+        color: #94a3b8;
+        font-size: 0.95rem;
+    }
+
+    .auth-footer a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.3s ease;
+        margin-right: 5px;
+        position: relative;
+    }
+
+    .auth-footer a::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -2px;
+        left: 50%;
+        background-color: var(--primary);
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .auth-footer a:hover {
+        color: #fff;
+    }
+
+    .auth-footer a:hover::after {
+        width: 100%;
+        background-color: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        .auth-container {
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .auth-card {
+            padding: 2.5rem 1.5rem;
+        }
+        .auth-header h2 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>إنشاء حساب جديد</h2>
+                <p>ابدأ رحلتك معنا وسجل بياناتك الآن</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="register-form">
+                {% csrf_token %}
+                
+                <!-- Profile Picture -->
+                <div class="form-group">
+                    <label for="profile_pic">الصورة الشخصية (اختياري)</label>
+                    <div class="file-drop-area" id="file-drop-area">
+                        <span class="file-msg" id="file-msg">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            اختر صورة أو اسحبها هنا
+                        </span>
+                        <input type="file" id="profile_pic" name="profile_pic" class="file-input" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <!-- Full Name -->
+                    <div class="form-group">
+                        <label for="full_name">الإسم الكامل</label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="أدخل اسمك الكامل" required>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="form-group">
+                        <label for="username">إسم المستخدم</label>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="أدخل إسم المستخدم" required>
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="05/06/07XXXXXXXX" required maxlength="10">
+                    <div class="error-text" id="phone-error" style="display: none;">رقم الهاتف يجب أن يبدأ بـ 07 أو 06 أو 05 وأن يتكون من 10 أرقام فقط.</div>
+                </div>
+
+                <div class="form-row">
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password">كلمة المرور</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="أدخل كلمة المرور" required>
+                    </div>
+
+                    <!-- Password Confirmation -->
+                    <div class="form-group">
+                        <label for="password_confirm">تأكيد كلمة المرور</label>
+                        <input type="password" id="password_confirm" name="password_confirm" class="form-control" placeholder="تأكيد كلمة المرور" required>
+                        <div class="error-text" id="password-error" style="display: none;">كلمتا المرور غير متطابقتين، برجاء التأكد.</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-btn">إنشاء حساب</button>
+            </form>
+
+            <div class="auth-footer">
+                لديك حساب بالفعل؟ 
+                <a href="/login/">تسجيل الدخول</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handles Form Validations
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById('register-form');
+        const phoneInput = document.getElementById('phone');
+        const phoneError = document.getElementById('phone-error');
+        
+        const pwdInput = document.getElementById('password');
+        const pwdConfInput = document.getElementById('password_confirm');
+        const pwdError = document.getElementById('password-error');
+
+        // File Input Display Enhancement
+        const fileInput = document.getElementById('profile_pic');
+        const fileMsg = document.getElementById('file-msg');
+        
+        if(fileInput && fileMsg) {
+            fileInput.addEventListener('change', function(e) {
+                if (this.files && this.files.length > 0) {
+                    fileMsg.innerHTML = `
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span style="color: #10b981; margin-top: 5px;">${this.files[0].name}</span>
+                    `;
+                } else {
+                    fileMsg.innerHTML = `
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        اختر صورة أو اسحبها هنا
+                    `;
+                }
+            });
+        }
+
+        if(phoneInput) {
+            // Numeric-only restriction for Phone
+            phoneInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+            });
+        }
+
+        if(form) {
+            // Pre-Submission Validation Logic
+            form.addEventListener('submit', function(e) {
+                let valid = true;
+
+                // Phone Validation
+                phoneError.style.display = 'none';
+                phoneInput.classList.remove('input-error');
+                const phoneRegex = /^(05|06|07)\d{8}$/;
+                if (!phoneRegex.test(phoneInput.value)) {
+                    phoneError.style.display = 'block';
+                    phoneInput.classList.add('input-error');
+                    valid = false;
+                }
+
+                // Password Match Validation
+                pwdError.style.display = 'none';
+                pwdConfInput.classList.remove('input-error');
+                if (pwdInput.value !== pwdConfInput.value) {
+                    pwdError.style.display = 'block';
+                    pwdConfInput.classList.add('input-error');
+                    valid = false;
+                }
+
+                // If invalid, block django POST
+                if (!valid) {
+                    e.preventDefault();
+                    // smoothly scroll to top of form to see errors if needed
+                    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

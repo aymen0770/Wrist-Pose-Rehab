@@ -1,0 +1,845 @@
+{% extends 'base.html' %}
+
+{% block title %}تقييم المعصم المباشر | Wrist Pose Estimation{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --premium-gold: #fbbf24;
+        /* Amber 400 */
+        --premium-gold-dark: #b45309;
+        /* Amber 700 */
+    }
+
+    .analyzer-header {
+        text-align: center;
+        margin: 2rem 0 3rem;
+        animation: fadeUp 0.8s ease-out forwards;
+    }
+
+    .analyzer-header h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        color: #fff;
+        margin-bottom: 0.5rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .analyzer-header h1 span.gradient-text {
+        background: linear-gradient(135deg, var(--premium-gold), var(--premium-gold-dark));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .premium-badge {
+        background: linear-gradient(135deg, var(--premium-gold), var(--premium-gold-dark));
+        color: #0f172a;
+        font-size: 0.9rem;
+        font-weight: 800;
+        padding: 5px 15px;
+        border-radius: 30px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+        letter-spacing: 1px;
+    }
+
+    .analyzer-header p {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .analyzer-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2.5rem;
+        max-width: 1000px;
+        margin: 0 auto;
+        animation: fadeUp 0.8s ease-out 0.2s forwards;
+        opacity: 0;
+    }
+
+    .video-container {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.8);
+        border: 2px solid rgba(251, 191, 36, 0.2);
+        border-radius: 28px;
+        aspect-ratio: 16 / 9;
+        max-height: 90vh;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        transition: border-color 0.3s ease, aspect-ratio 0.5s ease;
+    }
+
+    .video-container.active {
+        border-color: rgba(251, 191, 36, 0.6);
+        box-shadow: 0 15px 40px rgba(251, 191, 36, 0.25);
+    }
+
+    #camera-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        transform: scaleX(-1);
+        z-index: 1;
+    }
+
+    #processed-feed {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        transform: scaleX(-1);
+        z-index: 2;
+    }
+
+    /* Angle HUD Badge */
+    .angle-badge {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.4);
+        padding: 15px 30px;
+        border-radius: 16px;
+        color: #fff;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        max-width: 400px;
+        justify-content: center;
+    }
+
+    .angle-badge svg {
+        color: var(--premium-gold);
+    }
+
+    .angle-badge-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .angle-badge strong {
+        color: var(--premium-gold);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        margin-right: 5px;
+    }
+
+    .movement-type-container {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.4);
+        padding: 15px 30px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        max-width: 400px;
+        justify-content: center;
+    }
+
+    .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .radio-label input[type="radio"] {
+        accent-color: var(--premium-gold);
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        background: rgba(2, 6, 23, 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 10;
+        transition: opacity 0.5s ease;
+    }
+
+    .video-overlay svg {
+        margin-bottom: 1.5rem;
+        stroke: #475569;
+        width: 64px;
+        height: 64px;
+    }
+
+    .video-overlay p {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stats-panel {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+        max-width: 600px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.2);
+        padding: 15px 25px;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .stat-title {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .stat-value {
+        color: var(--premium-gold);
+        font-size: 1.5rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .progress-container {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.4);
+        padding: 20px 30px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .feedback-text {
+        text-align: center;
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .progress-bar-wrapper {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--premium-gold-dark), var(--premium-gold));
+        width: 0%;
+        border-radius: 10px;
+        transition: width 0.2s ease-out;
+    }
+
+    .controls-panel {
+        display: flex;
+        width: 100%;
+        max-width: 400px;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    .btn-activate,
+    .btn-stop {
+        width: 100%;
+        padding: 1.2rem;
+        border-radius: 16px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: none;
+    }
+
+    .btn-activate {
+        background: linear-gradient(135deg, var(--premium-gold), var(--premium-gold-dark));
+        color: #0f172a;
+        box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-activate:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(251, 191, 36, 0.5);
+    }
+
+    .btn-stop {
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.1);
+    }
+
+    .btn-stop:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fff;
+        border-color: rgba(239, 68, 68, 0.5);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 992px) {
+        .video-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    }
+
+    /* Draggable Popup */
+    .draggable-popup {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(251, 191, 36, 0.4);
+        border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        width: 320px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        overflow: hidden;
+        transition: opacity 0.3s ease;
+    }
+
+    .popup-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 20px;
+        background: rgba(2, 6, 23, 0.8);
+        border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+        color: #fff;
+        font-weight: 700;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+    }
+
+    .popup-header:active {
+        cursor: grabbing;
+    }
+
+    .drag-handle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--premium-gold);
+    }
+
+    .popup-content {
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+
+    .draggable-popup .angle-badge,
+    .draggable-popup .movement-type-container,
+    .draggable-popup .progress-container {
+        box-shadow: none;
+        max-width: 100%;
+        padding: 12px 15px;
+        background: rgba(2, 6, 23, 0.4);
+    }
+
+    .draggable-popup .stats-panel {
+        max-width: 100%;
+        gap: 10px;
+    }
+
+    .draggable-popup .stat-card {
+        padding: 10px;
+        min-width: 0;
+        box-shadow: none;
+        background: rgba(2, 6, 23, 0.4);
+    }
+
+    .draggable-popup .stat-value {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="container">
+    <div class="analyzer-header">
+        <h1>التحليل <span class="gradient-text">الاحترافي</span>
+            <span class="premium-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <polygon
+                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                    </polygon>
+                </svg>
+                PRO
+            </span>
+        </h1>
+        <p>نسخة المحترفين: دقة أعلى، معالجة أسرع، وتجربة سلسة لتحليل زاوية معصمك</p>
+    </div>
+
+    <div class="analyzer-layout">
+        <!-- Video Feed Section -->
+        <div class="video-container" id="video-container">
+            <!-- Empty video feed with nothing on top when active -->
+            <video id="camera-feed" autoplay playsinline></video>
+            <img id="processed-feed" src="" alt="معالجة حية" />
+
+            <div class="video-overlay" id="video-overlay">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+                <p>الكاميرا مغلقة</p>
+                <span style="font-size: 0.95rem; font-weight: 600;">الرجاء السماح بالوصول وتفعيل الكاميرا للبدء</span>
+            </div>
+        </div>
+
+        <!-- Draggable Analysis Popup -->
+        <div class="draggable-popup" id="analysis-popup" style="display: none; transform: translate3d(0px, 0px, 0px);">
+            <div class="popup-header" id="popup-header">
+                <div class="drag-handle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="5" r="1" />
+                        <circle cx="9" cy="12" r="1" />
+                        <circle cx="9" cy="19" r="1" />
+                        <circle cx="15" cy="5" r="1" />
+                        <circle cx="15" cy="12" r="1" />
+                        <circle cx="15" cy="19" r="1" />
+                    </svg>
+                    لوحة التحليل المباشر
+                </div>
+            </div>
+
+            <div class="popup-content">
+                <!-- Angle Badge -->
+                <div class="angle-badge" id="angle-badge">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <div class="angle-badge-info">
+                        <span>الزاوية: <strong id="angle-value">?°</strong></span>
+                        <span>الحالة: <strong id="label-value">?</strong></span>
+                    </div>
+                </div>
+
+                <!-- Feedback & Progress -->
+                <div class="progress-container" id="progress-container">
+                    <div class="feedback-text" id="feedback-text" style="font-size: 1.1rem;">في انتظار الكاميرا...</div>
+                    <div class="progress-bar-wrapper" style="height: 10px;">
+                        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="stats-panel" id="stats-panel">
+                    <div class="stat-card">
+                        <span class="stat-title">الوقت (ث)</span>
+                        <strong class="stat-value" id="stat-time">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-title">العدات</span>
+                        <strong class="stat-value" id="stat-reps">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-title">الدقة</span>
+                        <strong class="stat-value" id="stat-accuracy">0%</strong>
+                    </div>
+                </div>
+
+                <!-- Movement Selection -->
+                <div class="movement-type-container" id="movement-selection">
+                    <label class="radio-label" style="font-size: 1rem;">
+                        <input type="radio" name="movement_type" value="1" id="movement-flexion" checked>
+                        ثني
+                    </label>
+                    <label class="radio-label" style="font-size: 1rem;">
+                        <input type="radio" name="movement_type" value="2" id="movement-extension">
+                        تمديد
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="controls-panel">
+            <div class="action-buttons">
+                <button class="btn-activate" id="btn-activate">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    تفعيل الكاميرا للتحليل
+                </button>
+                <button class="btn-stop" id="btn-stop" style="display: none;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    </svg>
+                    إيقاف التحليل
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const btnActivate = document.getElementById('btn-activate');
+        const btnStop = document.getElementById('btn-stop');
+        const videoElement = document.getElementById('camera-feed');
+        const videoOverlay = document.getElementById('video-overlay');
+        const videoContainer = document.getElementById('video-container');
+
+        let streamObj = null;
+
+        // Start Camera
+        btnActivate.addEventListener('click', async () => {
+            try {
+                // Set first radio to checked automatically when starting
+                document.getElementById('movement-flexion').checked = true;
+
+                // Request camera access (facing user by default) with highest resolution
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: "user",
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    }
+                });
+                streamObj = stream;
+
+                // Show video
+                videoElement.srcObject = stream;
+
+                // Dynamically update container aspect ratio to exactly match device camera (Mobile or PC)
+                videoElement.addEventListener('loadedmetadata', () => {
+                    if (videoElement.videoWidth && videoElement.videoHeight) {
+                        // Release 100% width so aspect-ratio scales down width according to max-height!
+                        videoContainer.style.width = 'auto';
+                        videoContainer.style.height = 'auto';
+                        videoContainer.style.maxWidth = '100%';
+                        videoContainer.style.maxHeight = 'calc(100vh - 250px)'; // Leaves room for header and buttons so no scroll is needed
+                        videoContainer.style.aspectRatio = `${videoElement.videoWidth} / ${videoElement.videoHeight}`;
+                    }
+                });
+
+                videoElement.style.display = 'block';
+                videoOverlay.style.opacity = '0';
+
+                // UX Changes
+                setTimeout(() => videoOverlay.style.display = 'none', 330);
+                videoContainer.classList.add('active');
+
+                btnActivate.style.display = 'none';
+                btnStop.style.display = 'flex';
+
+                startWebSocket();
+
+            } catch (err) {
+                console.error("Camera access denied or error", err);
+                alert("يرجى السماح بالوصول إلى الكاميرا من المتصفح للبدء بتجربة المنصة.");
+            }
+        });
+
+        // Function to start websocket
+        function startWebSocket() {
+            // إذا عندك JWT token
+            const accessToken = localStorage.getItem('access_token');
+
+            socket = new WebSocket(`ws://localhost:8000/ws/premium-wrist-pose-estimation/`);
+
+            socket.onopen = () => {
+                console.log("WebSocket Connected");
+
+                // Canvas hidden for converting video frames to image
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                // Send frame every 100ms تقريباً 10 FPS
+                captureInterval = setInterval(() => {
+                    if (
+                        socket.readyState === WebSocket.OPEN &&
+                        videoElement.videoWidth > 0 &&
+                        videoElement.videoHeight > 0
+                    ) {
+                        // Reduce resolution to half for better FPS
+                        canvas.width = Math.floor(videoElement.videoWidth / 2);
+                        canvas.height = Math.floor(videoElement.videoHeight / 2);
+
+                        ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+
+                        // Convert frame to base64 JPEG with balanced quality
+                        const imageData = canvas.toDataURL('image/jpeg', 0.85);
+
+                        // Get selected movement type
+                        const movementType = document.querySelector('input[name="movement_type"]:checked')?.value || "1";
+                        console.log(movementType);
+
+                        socket.send(JSON.stringify({
+                            image: imageData.split(',')[1],
+                            exercise: parseInt(movementType)
+                        }));
+                    }
+                }, 50);
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                if (data.error) {
+                    console.error(data.error);
+                    return;
+                }
+
+                if (data.processed_image) {
+                    // عرض الصورة المعالجة القادمة من السيرفر باستخدام وسم img مخصص
+                    const processedFeed = document.getElementById('processed-feed');
+                    processedFeed.src = `data:image/jpeg;base64,${data.processed_image}`;
+
+                    // إظهار عنصر الصورة فوق الفيديو الأصلي وتفعيل الـ UI
+                    if (processedFeed.style.display !== 'block') {
+                        processedFeed.style.display = 'block';
+                        document.getElementById('analysis-popup').style.display = 'flex'; // إظهار لوحة التحليل
+                    }
+
+                    // تحديث الزاوية الحيّة شرط أن لا تكون 0
+                    const angleValEl = document.getElementById('angle-value');
+                    const labelValEl = document.getElementById('label-value');
+
+                    if (data.angle && data.angle !== 0) {
+                        angleValEl.textContent = `${data.angle}°`;
+                    } else {
+                        angleValEl.textContent = `?°`;
+                    }
+
+                    // تحديث الحالة الحيّة
+                    if (data.label) {
+                        if (data.label == 'صحيحة') labelValEl.style.color = '#10b981';
+                        else labelValEl.style.color = '#ef4444';
+                        labelValEl.textContent = data.label;
+                    } else {
+                        labelValEl.style.color = 'var(--premium-gold)';
+                        labelValEl.textContent = `?`;
+                    }
+
+                    // تحديث الإحصائيات (الوقت، التكرارات، الدقة)
+                    if (data.time !== undefined) {
+                        document.getElementById('stat-time').textContent = data.time;
+                    }
+                    if (data.reps !== undefined) {
+                        document.getElementById('stat-reps').textContent = data.reps;
+                    }
+                    if (data.accuracy !== undefined) {
+                        document.getElementById('stat-accuracy').textContent = `${data.accuracy}%`;
+                    }
+
+                    // تحديث التوجيهات (Feedback) وشريط التقدم (Progress Bar)
+                    if (data.feedback) {
+                        const feedbackEl = document.getElementById('feedback-text');
+                        feedbackEl.textContent = data.feedback;
+                        if (data.label === 'صحيحة') {
+                            feedbackEl.style.color = '#10b981';
+                        } else if (data.label === 'لا يوجد يد' || data.label === 'لا يوجد يد') {
+                            feedbackEl.style.color = '#94a3b8';
+                        } else {
+                            feedbackEl.style.color = 'var(--premium-gold)';
+                        }
+                    }
+
+                    if (data.progress) {
+                        const maxVal = data.progress.range_max || 180;
+                        const currentVal = Math.max(0, Math.min(data.progress.value, maxVal));
+                        const pct = (currentVal / maxVal) * 100;
+                        document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+                    }
+                }
+            };
+
+            socket.onerror = (error) => {
+                console.error("WebSocket Error:", error);
+            };
+
+            socket.onclose = () => {
+                console.log("WebSocket Closed");
+
+                if (captureInterval) {
+                    clearInterval(captureInterval);
+                    captureInterval = null;
+                }
+            };
+        }
+
+        // Stop Camera
+        btnStop.addEventListener('click', () => {
+            if (streamObj) {
+                const tracks = streamObj.getTracks();
+                tracks.forEach(track => track.stop());
+                videoElement.srcObject = null;
+            }
+
+            // close socket
+            if (socket) {
+                socket.close();
+                socket = null;
+            }
+
+            // Revert UX
+            videoElement.style.display = 'none';
+            document.getElementById('processed-feed').style.display = 'none';
+            document.getElementById('processed-feed').src = '';
+            document.getElementById('analysis-popup').style.display = 'none';
+            videoOverlay.style.display = 'flex';
+
+            // Reset container sizing to default CSS style
+            videoContainer.style.width = '';
+            videoContainer.style.height = '';
+            videoContainer.style.maxWidth = '';
+            videoContainer.style.maxHeight = '';
+            videoContainer.style.aspectRatio = '16 / 9';
+
+            // Allow display change to process before animating opacity
+            setTimeout(() => videoOverlay.style.opacity = '1', 10);
+            videoContainer.classList.remove('active');
+
+            btnActivate.style.display = 'flex';
+            btnStop.style.display = 'none';
+        });
+    });
+    // Draggable Popup Logic
+    const popup = document.getElementById('analysis-popup');
+    const popupHeader = document.getElementById('popup-header');
+
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 0;
+    let yOffset = 0;
+
+    popupHeader.addEventListener("touchstart", dragStart, { passive: false });
+    popupHeader.addEventListener("touchend", dragEnd, false);
+    popupHeader.addEventListener("touchmove", drag, { passive: false });
+
+    popupHeader.addEventListener("mousedown", dragStart, false);
+    document.addEventListener("mouseup", dragEnd, false);
+    document.addEventListener("mousemove", drag, false);
+
+    function dragStart(e) {
+        if (e.type === "touchstart") {
+            initialX = e.touches[0].clientX - xOffset;
+            initialY = e.touches[0].clientY - yOffset;
+        } else {
+            initialX = e.clientX - xOffset;
+            initialY = e.clientY - yOffset;
+        }
+
+        if (e.target === popupHeader || popupHeader.contains(e.target)) {
+            isDragging = true;
+        }
+    }
+
+    function dragEnd(e) {
+        initialX = currentX;
+        initialY = currentY;
+        isDragging = false;
+    }
+
+    function drag(e) {
+        if (isDragging) {
+            e.preventDefault();
+
+            if (e.type === "touchmove") {
+                currentX = e.touches[0].clientX - initialX;
+                currentY = e.touches[0].clientY - initialY;
+            } else {
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+            }
+
+            xOffset = currentX;
+            yOffset = currentY;
+
+            setTranslate(currentX, currentY, popup);
+        }
+    }
+
+    function setTranslate(xPos, yPos, el) {
+        el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`;
+    }
+</script>
+{% endblock %}

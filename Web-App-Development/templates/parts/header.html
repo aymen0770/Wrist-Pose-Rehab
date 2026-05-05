@@ -1,0 +1,342 @@
+{% load static %}
+
+<style>
+    /* Header Navigation */
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 85px;
+        background: var(--header-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        z-index: 1000;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        display: flex;
+        align-items: center;
+    }
+
+    header .container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    /* Desktop Links */
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-link {
+        text-decoration: none;
+        color: #cbd5e1;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .nav-link:not(.btn-register)::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: 4px;
+        left: 50%;
+        background-color: var(--primary);
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .nav-link:not(.btn-register):hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link:not(.btn-register):hover::after {
+        width: 50%;
+    }
+
+    /* Logout Button */
+    .btn-logout {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5 !important;
+        padding: 0.5rem 1.2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .btn-logout::after {
+        display: none !important;
+    }
+
+    .btn-logout:hover {
+        background: rgba(239, 68, 68, 0.25);
+        color: #fff !important;
+        border-color: rgba(239, 68, 68, 0.6);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Advanced Burger Menu (Hidden on Desktop) */
+    .burger-menu {
+        display: none;
+        width: 32px;
+        height: 22px;
+        position: relative;
+        cursor: pointer;
+        z-index: 1001;
+        outline: none;
+    }
+
+    .burger-menu span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background-color: #fff;
+        position: absolute;
+        transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        border-radius: 3px;
+        left: 0;
+    }
+
+    .burger-menu span:nth-child(1) { top: 0; }
+    .burger-menu span:nth-child(2) { top: 50%; transform: translateY(-50%); width: 75%; }
+    .burger-menu span:nth-child(3) { bottom: 0; }
+
+    .burger-menu.active span:nth-child(1) {
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .burger-menu.active span:nth-child(2) {
+        opacity: 0;
+        transform: translateY(-50%) scale(0);
+    }
+
+    .burger-menu.active span:nth-child(3) {
+        bottom: 50%;
+        transform: translateY(50%) rotate(-45deg);
+        width: 100%;
+    }
+
+    /* Logo Area */
+    .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        z-index: 1001;
+    }
+
+    .logo-box {
+        width: 44px;
+        height: 44px;
+        aspect-ratio: 1 / 1;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-container:hover .logo-box {
+        transform: scale(1.08) rotate(8deg);
+    }
+
+    .logo-text {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(to left, #fff, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 0.5px;
+    }
+
+    /* Mobile Overlay */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(2, 6, 23, 0.7);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s ease;
+    }
+
+    .overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    @media (max-width: 768px) {
+        header {
+            height: 75px;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+        }
+
+        .logo-box {
+            width: 40px;
+            height: 40px;
+            font-size: 1.05rem;
+            border-radius: 10px;
+        }
+
+        .burger-menu {
+            display: block;
+        }
+
+        .nav-links {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.98);
+            flex-direction: column;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem;
+            transition: right 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: -15px 0 40px rgba(0,0,0,0.6);
+        }
+
+        .nav-links.active {
+            right: 0;
+        }
+
+        .nav-link {
+            font-size: 1.25rem;
+            width: 100%;
+            text-align: center;
+            padding: 0.8rem 0;
+            transform: translateX(40px);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .nav-links.active .nav-link {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .nav-links.active .nav-link:nth-child(1) { transition-delay: 0.2s; }
+        .nav-links.active .nav-link:nth-child(2) { transition-delay: 0.3s; }
+
+        .nav-link:not(.btn-register)::after {
+            display: none;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+        }
+    }
+</style>
+
+<!-- Interface Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<header>
+    <div class="container">
+        <div class="header-right">
+            <!-- Burger Menu Controller -->
+            <div class="burger-menu" id="burger-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="nav-links" id="nav-links">
+                {% if request.user.is_anonymous %}
+                    <a href="/login/" class="nav-link">تسجيل الدخول</a>
+                    <a href="/register/" class="nav-link btn-register">إنشاء حساب</a>
+                {% else %}
+                    <a href="/logout/" class="nav-link btn-logout">تسجيل الخروج</a>
+                    <a href="/profile/{{ request.user.username }}/" class="nav-link btn-register">حسابي</a>
+                    {% if request.user.is_superuser %}
+                        <a href="/administration/" class="nav-link">لوحة التحكم</a>
+                    {% else %}
+                        <a href="/pricing/" class="nav-link">الإشتراك</a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- Header Branding -->
+        <a href="/" class="logo-container">
+            <span class="logo-text">WristPose</span>
+            <img class="logo-box" src="{% static 'logo.jpg' %}" alt="WristPose Logo"/>
+        </a>
+    </div>
+</header>
+
+<script>
+    // Execution Block for Mobile Navigation 
+    document.addEventListener('DOMContentLoaded', () => {
+        const burgerMenu = document.getElementById('burger-menu');
+        const navLinks = document.getElementById('nav-links');
+        const overlay = document.getElementById('overlay');
+        const links = document.querySelectorAll('.nav-link');
+
+        function toggleMenu() {
+            if (!burgerMenu || !navLinks || !overlay) return;
+            const isActive = burgerMenu.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Toggle Overflow accurately
+            document.body.style.overflow = isActive ? 'hidden' : 'auto';
+        }
+
+        // Click triggers
+        if(burgerMenu) {
+            burgerMenu.addEventListener('click', toggleMenu);
+        }
+        if(overlay) {
+            overlay.addEventListener('click', toggleMenu);
+        }
+
+        // Hide automatically when routing using links
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                if (navLinks && navLinks.classList.contains('active')) {
+                    toggleMenu();
+                }
+            });
+        });
+    });
+</script>

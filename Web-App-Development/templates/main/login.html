@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}تسجيل الدخول | Wrist Pose Estimation{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        width: 100%;
+        max-width: 450px;
+        margin: 3rem auto;
+        animation: fadeUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 3rem 2.5rem;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15), transparent 70%);
+        pointer-events: none;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-header h2 {
+        font-size: 2rem;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.6rem;
+        color: #cbd5e1;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        color: #fff;
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .form-control::placeholder {
+        color: #64748b;
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(139, 92, 246, 0.4);
+        background: linear-gradient(135deg, var(--primary-hover), var(--secondary));
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 1;
+        color: #94a3b8;
+        font-size: 0.95rem;
+    }
+
+    .auth-footer a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.3s ease;
+        margin-right: 5px;
+        position: relative;
+    }
+
+    .auth-footer a::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -2px;
+        left: 50%;
+        background-color: var(--primary);
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .auth-footer a:hover {
+        color: #fff;
+    }
+
+    .auth-footer a:hover::after {
+        width: 100%;
+        background-color: #fff;
+    }
+
+    /* Error Messages styling just in case in django */
+    .messages {
+        list-style: none;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .messages li {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .auth-container {
+            margin: 2rem auto;
+        }
+        .auth-card {
+            padding: 2.5rem 1.5rem;
+        }
+        .auth-header h2 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>مرحباً بك مجدداً</h2>
+                <p>سجل دخولك للمتابعة إلى الحساب</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="أدخل اسم المستخدم" required autocomplete="username" value="{{ username }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="auth-btn">تسجيل الدخول</button>
+            </form>
+
+            <div class="auth-footer">
+                ليس لديك حساب؟ 
+                <a href="/register/">إنشاء حساب جديد</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

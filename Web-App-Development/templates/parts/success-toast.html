@@ -1,0 +1,80 @@
+<div class="toast-alert toast-success" onclick="this.remove()">
+    <div class="toast-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+    </div>
+    <div class="toast-text">
+        {{ message }}
+    </div>
+    <button class="toast-close" onclick="event.stopPropagation(); this.parentElement.remove()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+</div>
+
+<style>
+    .toast-alert {
+        position: fixed;
+        top: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        width: 90%;
+        max-width: 400px;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        animation: toast-slide-down 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .toast-success {
+        border-right: 4px solid #10b981; 
+        border-top: 1px solid rgba(16, 185, 129, 0.2);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+        border-left: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .toast-success .toast-icon svg {
+        color: #10b981;
+    }
+
+    .toast-text {
+        flex-grow: 1;
+        color: #f8fafc;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .toast-close {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+    }
+
+    .toast-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    @keyframes toast-slide-down {
+        from { opacity: 0; transform: translate(-50%, -40px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+</style>

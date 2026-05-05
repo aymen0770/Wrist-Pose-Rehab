@@ -1,0 +1,156 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% comment %} FOR ICON {% endcomment %}
+    <link rel="icon" href="{% static 'logo.jpg' %}">
+    <title>{% block title %}منصة تقييم زاوية المعصم | Wrist Pose Estimation{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6; /* Blue */
+            --primary-hover: #2563eb;
+            --secondary: #8b5cf6; /* Purple */
+            --bg-dark: #0f172a;
+            --text-light: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --header-bg: rgba(15, 23, 42, 0.7);
+        }
+
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* Fix Horizontal Overflow */
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Structural Container */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Abstract Glow Objects Wrapper */
+        /* This prevents any shapes from expanding viewport width */
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glow-shape-1 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 60%);
+            top: -100px;
+            left: -100px;
+            opacity: 0.15;
+            filter: blur(80px);
+            animation: float 14s infinite ease-in-out alternate;
+        }
+
+        .glow-shape-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 60%);
+            bottom: -50px;
+            right: -50px;
+            opacity: 0.15;
+            filter: blur(80px);
+            animation: float 18s infinite ease-in-out alternate-reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, 30px) scale(1.05); }
+            100% { transform: translate(-20px, -20px) scale(1); }
+        }
+
+        /* Register Button Base */
+        .btn-register {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, var(--primary-hover), var(--secondary));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+            color: #fff;
+        }
+
+        /* Content Area Setup */
+        main {
+            margin-top: 85px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects Strict Wrapper -->
+    <div class="bg-effects">
+        <div class="glow-shape-1"></div>
+        <div class="glow-shape-2"></div>
+    </div>
+
+    <!-- Includes parts/header.html -->
+    {% include 'parts/header.html' %}
+
+    <!-- Toasts System -->
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags == 'success' %}
+                {% include 'parts/success-toast.html' with message=message.message %}
+            {% elif message.tags == 'error' %}
+                {% include 'parts/error-toast.html' with message=message.message %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+path: D:/Wrist Pose Estimation/dataset
+train: train/images
+val: valid/images
+test: test/images
+
+kpt_shape: [3, 3] # ثلاث نقاط (x, y, visibility)
+nc: 1
+names: ['hand']
+
+roboflow:
+  workspace: emo-c11ky
+  project: handpose-4hfim-tsphr
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/emo-c11ky/handpose-4hfim-tsphr/dataset/1

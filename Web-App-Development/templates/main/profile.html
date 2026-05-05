@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الملف الشخصي | Wrist Pose Estimation{% endblock %}
+
+{% block content %}
+<style>
+    .profile-wrapper {
+        width: 100%;
+        max-width: 550px;
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 3rem 2rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        margin: 2rem auto;
+        animation: fadeUpProfile 0.8s ease-out forwards;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    }
+
+    .avatar-wrapper img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--bg-dark);
+        background-color: var(--bg-dark);
+    }
+
+    .user-fullname {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.2rem;
+    }
+
+    .user-username {
+        font-size: 1.1rem;
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 2.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .info-card {
+        background: rgba(15, 23, 42, 0.7);
+        border-radius: 16px;
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(59, 130, 246, 0.4);
+        background: rgba(15, 23, 42, 0.9);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #94a3b8;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .info-label svg {
+        color: var(--secondary);
+    }
+
+    .info-value {
+        color: #f8fafc;
+        font-weight: 700;
+        font-size: 1.1rem;
+        direction: ltr;
+        text-align: left;
+    }
+
+    .subscription-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        margin: 2.5rem 0 2rem;
+    }
+
+    .subscription-heading {
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .subscription-heading svg {
+        color: #10b981; /* Green color for active sub */
+    }
+
+    .date-value {
+        font-family: monospace;
+        letter-spacing: 1px;
+        color: #10b981;
+    }
+
+    .date-value.expired {
+        color: #ef4444;
+    }
+
+    @keyframes fadeUpProfile {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container">
+    <div class="profile-wrapper">
+        <div class="avatar-wrapper">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="صورة الملف الشخصي">
+            {% else %}
+                <img src="{% static 'avatar.jpg' %}" alt="الصورة الافتراضية">
+            {% endif %}
+        </div>
+
+        <h1 class="user-fullname">
+            {{ user.first_name }}
+        </h1>
+        <p class="user-username">@{{ user.username }}</p>
+
+        <!-- Phone Number -->
+        <div class="info-card">
+            <span class="info-label">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                رقم الهاتف
+            </span>
+            <span class="info-value">
+                {% if user.profile.phone_number %}
+                    {{ user.profile.phone_number }}
+                {% else %}
+                    غير محدد
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- Subscription Status -->
+        <div class="info-card">
+            <span class="info-label">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                حالة الإشتراك
+            </span>
+            <span class="info-value">
+                {% if status == "expired" %}
+                    <span style="color: #ef4444; font-weight: 800;">منتهية</span>
+                {% elif status == "active" %}
+                    <span style="color: #10b981; font-weight: 800;">نشطة</span>
+                {% else %}
+                    <span style="color: var(--primary); font-weight: 800;">في التجربة المجانية</span>
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- Subscription Details -->
+        {% if user.subscription %}
+        <div class="subscription-divider"></div>
+        
+        <h2 class="subscription-heading">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+            تفاصيل الباقة الإحترافية
+        </h2>
+
+        <div class="info-card">
+            <span class="info-label">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                تاريخ البدء
+            </span>
+            <span class="info-value date-value">
+                {{ user.subscription.start_at|date:"Y-m-d" }}<br>{{ user.subscription.start_at|date:"H:i:s" }}
+            </span>
+        </div>
+
+        <div class="info-card">
+            <span class="info-label">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                تاريخ الانتهاء
+            </span>
+            <span class="info-value date-value">
+                {{ user.subscription.end_at|date:"Y-m-d" }}<br>{{ user.subscription.end_at|date:"H:i:s" }}
+            </span>
+        </div>
+        {% endif %}
+        
+        {% if request.user.is_superuser %}
+        <div style="margin-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2rem; display: flex; gap: 1rem; flex-direction: column;">
+            <form method="POST" action="{% url 'profile' user.username %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="activate">
+                <button type="submit" class="btn-activate-sub" style="
+                    background: linear-gradient(135deg, #10b981, #059669);
+                    color: #fff;
+                    border: none;
+                    border-radius: 12px;
+                    padding: 1rem;
+                    font-weight: 700;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    cursor: pointer;
+                    width: 100%;
+                    transition: transform 0.3s ease, box-shadow 0.3s ease;
+                    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+                " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(16, 185, 129, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(16, 185, 129, 0.3)';">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    تفعيل الاشتراك الشهري الجديد
+                </button>
+            </form>
+            
+            {% if user.subscription %}
+            <form method="POST" action="{% url 'profile' user.username %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="btn-delete-sub" style="
+                    background: rgba(239, 68, 68, 0.1);
+                    color: #ef4444;
+                    border: 1px solid rgba(239, 68, 68, 0.3);
+                    border-radius: 12px;
+                    padding: 1rem;
+                    font-weight: 700;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    cursor: pointer;
+                    width: 100%;
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'; this.style.borderColor='rgba(239, 68, 68, 0.5)';" onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'; this.style.borderColor='rgba(239, 68, 68, 0.3)';">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    حذف الاشتراك الحالي
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

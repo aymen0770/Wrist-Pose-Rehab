@@ -8,6 +8,14 @@ This project is a comprehensive system designed to monitor and assist in **wrist
 *   **Real-time Analysis:** Live feedback during rehabilitation exercises using OpenCV.
 *   **Performance Metrics:** Detailed analysis of training performance, including loss curves and **mAP (mean Average Precision)**.
 
+
+| Name | Role |
+|------|------|
+| ... | ML Engineer & Full-Stack Dev |
+| .... | Data Scientist & ML Researcher |
+| .... | Backend Engineer |
+| Dr. Abderrahmane Khiat| Supervisor/Mentor | 
+
 ## 🛠️ Technical Stack
 *   **AI/ML:** Python, YOLOv8, OpenCV.
 *   **Backend:** Django (Python), SQLite (Development database).

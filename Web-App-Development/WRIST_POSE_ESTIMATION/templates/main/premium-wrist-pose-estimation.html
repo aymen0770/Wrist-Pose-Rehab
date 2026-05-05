@@ -617,7 +617,7 @@
 
         // Function to start websocket
         function startWebSocket() {
-            // إذا عندك JWT token
+            
             const accessToken = localStorage.getItem('access_token');
 
             socket = new WebSocket(`ws://localhost:8000/ws/premium-wrist-pose-estimation/`);
@@ -629,7 +629,7 @@
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
 
-                // Send frame every 100ms تقريباً 10 FPS
+                
                 captureInterval = setInterval(() => {
                     if (
                         socket.readyState === WebSocket.OPEN &&
@@ -666,17 +666,15 @@
                 }
 
                 if (data.processed_image) {
-                    // عرض الصورة المعالجة القادمة من السيرفر باستخدام وسم img مخصص
+                    
                     const processedFeed = document.getElementById('processed-feed');
                     processedFeed.src = `data:image/jpeg;base64,${data.processed_image}`;
 
-                    // إظهار عنصر الصورة فوق الفيديو الأصلي وتفعيل الـ UI
                     if (processedFeed.style.display !== 'block') {
                         processedFeed.style.display = 'block';
                         document.getElementById('analysis-popup').style.display = 'flex'; // إظهار لوحة التحليل
                     }
 
-                    // تحديث الزاوية الحيّة شرط أن لا تكون 0
                     const angleValEl = document.getElementById('angle-value');
                     const labelValEl = document.getElementById('label-value');
 
@@ -686,7 +684,6 @@
                         angleValEl.textContent = `?°`;
                     }
 
-                    // تحديث الحالة الحيّة
                     if (data.label) {
                         if (data.label == 'صحيحة') labelValEl.style.color = '#10b981';
                         else labelValEl.style.color = '#ef4444';
@@ -696,7 +693,6 @@
                         labelValEl.textContent = `?`;
                     }
 
-                    // تحديث الإحصائيات (الوقت، التكرارات، الدقة)
                     if (data.time !== undefined) {
                         document.getElementById('stat-time').textContent = data.time;
                     }
@@ -707,7 +703,6 @@
                         document.getElementById('stat-accuracy').textContent = `${data.accuracy}%`;
                     }
 
-                    // تحديث التوجيهات (Feedback) وشريط التقدم (Progress Bar)
                     if (data.feedback) {
                         const feedbackEl = document.getElementById('feedback-text');
                         feedbackEl.textContent = data.feedback;

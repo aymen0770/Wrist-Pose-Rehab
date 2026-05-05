@@ -9,7 +9,6 @@ import os
 import time
 from WRIST_POSE_ESTIMATION.settings import BASE_DIR
 
-# تحميل النموذج مرة واحدة فقط
 model_path = os.path.join(BASE_DIR, 'main/best.pt')
 model = YOLO(model_path)
 
@@ -73,7 +72,6 @@ class BasicWristPoseEstimationConsumer(AsyncWebsocketConsumer):
                 await self.send(json.dumps({'error': 'Invalid image'}))
                 return
 
-            # 🔥 نفس السكريبت
             # frame = self.enhance(frame)
 
             angle = 0
@@ -182,7 +180,6 @@ class PremiumWristPoseEstimationConsumer(AsyncWebsocketConsumer):
                 await self.send(json.dumps({'error': 'Invalid image'}))
                 return
 
-            # تحسين الأداء
             # frame = cv2.resize(frame, (320, 240))
 
             angle = 0
@@ -249,7 +246,6 @@ class PremiumWristPoseEstimationConsumer(AsyncWebsocketConsumer):
                 if self.total_frames > 0 else 0
             )
 
-            # 🔥 progress bar data (هذا المهم)
             progress = {
                 "value": min(angle, 180),     # current angle
                 "min": exercise["min"],       # target start
@@ -257,7 +253,7 @@ class PremiumWristPoseEstimationConsumer(AsyncWebsocketConsumer):
                 "range_max": 180              # full scale
             }
 
-            # encode image (اختياري)
+            # encode image 
             _, buffer = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 100])
             processed_b64 = base64.b64encode(buffer).decode('utf-8')
 
@@ -270,7 +266,6 @@ class PremiumWristPoseEstimationConsumer(AsyncWebsocketConsumer):
                 "reps": self.reps,
                 "time": int(elapsed),
 
-                # 👇 هذا اللي تحتاجه في frontend
                 "progress": progress
             }))
 

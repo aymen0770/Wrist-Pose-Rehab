@@ -79,7 +79,17 @@ def logout_page(request):
     return redirect('home')
 
 def pricing(request):
-    return render(request, 'main/pricing.html')
+    is_premium = False
+    if request.user.is_authenticated:
+        try:
+            is_premium = request.user.subscription.end_at > timezone.now()
+        except:
+            pass
+
+    context = {
+        'is_premium' : is_premium,
+    }
+    return render(request, 'main/pricing.html', context)
 
 def profile(request, username):
     user = get_object_or_404(User, username=username)

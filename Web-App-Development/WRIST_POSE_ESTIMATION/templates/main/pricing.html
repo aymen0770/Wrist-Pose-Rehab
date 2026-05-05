@@ -280,7 +280,13 @@
                     تتبع دقيق ومتقدم بجميع الحركات
                 </li>
             </ul>
-            <a href="{% url 'register' %}" class="pricing-action btn-free">ابدأ تجربتك المجانية</a>
+            {% if not is_premium %}
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'wrist-pose-estimation' %}" class="pricing-action btn-free">ابدأ تجربتك المجانية</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="pricing-action btn-free">سجّل الدخول</a>
+                {% endif %}
+            {% endif %}
         </div>
 
         <!-- Premium Plan -->

@@ -1,4 +1,5 @@
 # 🦾 Wrist-Pose-Rehab: AI-Powered Rehabilitation Monitoring
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25397591.svg)](https://doi.org/10.5281/zenodo.25397591)
 
 This project is a comprehensive system designed to monitor and assist in **wrist rehabilitation** using Computer Vision and Web Technologies. It tracks wrist movements in real-time and provides feedback to patients and healthcare providers.
 
